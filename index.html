@@ -1,1 +1,1408 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComfortFlow Craft : สภาวะน่าสบายเชิงพลวัต</title>
 
+  <!-- Google Fonts: Kanit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Kanit"', 'sans-serif'] },
+          colors: {
+            paper: '#F7F5F0',
+            surface: '#FFFFFF',
+            hairline: '#E6E2D8',
+            sand: '#ECE8DF',
+            ink: '#2C312E',
+            muted: '#6A706C',
+            sage: '#5A7362',
+            sageSoft: '#EAF0EC',
+            terra: '#C98A63',
+            terraSoft: '#F7ECE5',
+            slateBlue: '#6B8EA5',
+            slateSoft: '#EBF1F5',
+            ochre: '#C4A35A',
+            ochreSoft: '#F6F1E3'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      background-color: #F7F5F0;
+      color: #2C312E;
+      font-family: 'Kanit', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* MUJI-inspired custom sliders */
+    input[type="range"].muji-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: #E6E2D8;
+      outline: none;
+    }
+    input[type="range"].muji-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #5A7362;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(44, 49, 46, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].muji-range::-webkit-slider-thumb:hover,
+    input[type="range"].muji-range::-webkit-slider-thumb:active {
+      transform: scale(1.16);
+    }
+    input[type="range"].muji-range.terra::-webkit-slider-thumb { background: #C98A63; }
+    input[type="range"].muji-range.slate::-webkit-slider-thumb { background: #6B8EA5; }
+    input[type="range"].muji-range.ochre::-webkit-slider-thumb { background: #C4A35A; }
+    input[type="range"].muji-range.muted::-webkit-slider-thumb { background: #6A706C; }
+
+    /* Animated architectural flow lines */
+    @keyframes dashStream {
+      to { stroke-dashoffset: -28; }
+    }
+    .flow-stream {
+      animation: dashStream 1.35s linear infinite;
+    }
+
+    /* Subtle shiver for cold sensation */
+    @keyframes shiver {
+      0%, 100% { transform: translate(340px, 290px) rotate(0deg); }
+      25% { transform: translate(338.8px, 290px) rotate(-0.6deg); }
+      75% { transform: translate(341.2px, 290px) rotate(0.6deg); }
+    }
+    .shiver-active {
+      animation: shiver 0.28s linear infinite;
+    }
+
+    /* Panel & pop-up transitions */
+    .panel-enter {
+      animation: panelEnter 0.22s ease-out;
+    }
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-pop {
+      animation: toastPop 0.2s ease-out;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      section.hidden { display: block !important; page-break-before: always; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sageSoft selection:text-ink">
+
+  <!-- ================= HEADER & STEP NAVIGATION ================= -->
+  <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur-md border-b border-hairline no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center text-sage shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 20h18M4 20V9l8-5 8 5v11"/>
+            <path d="M9 20v-6h6v6"/>
+            <circle cx="12" cy="11" r="1.3"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-semibold text-sm sm:text-base leading-tight text-ink">ComfortFlow Craft</h1>
+          <p id="ui-subtitle" class="text-[10.5px] text-muted leading-none mt-0.5">สภาวะน่าสบายเชิงพลวัต • สาขาวิชาสถาปัตยกรรมศาสตร์ มทร.สุวรรณภูมิ</p>
+        </div>
+      </div>
+
+      <!-- 4-Step Tabs -->
+      <nav class="order-3 lg:order-2 w-full lg:w-auto overflow-x-auto">
+        <div class="grid grid-cols-4 gap-1.5 min-w-[540px] lg:min-w-0">
+          <button onclick="goStep(1)" id="nav-1" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition">
+            <span class="step-num w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-semibold shrink-0">1</span>
+            <span id="nav-1-txt" class="truncate">รู้จัก 6 ตัวแปรต้น</span>
+          </button>
+          <button onclick="goStep(2)" id="nav-2" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition">
+            <span class="step-num w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-semibold shrink-0">2</span>
+            <span id="nav-2-txt" class="truncate">กลไกการถ่ายเทความร้อน</span>
+          </button>
+          <button onclick="goStep(3)" id="nav-3" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition">
+            <span class="step-num w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-semibold shrink-0">3</span>
+            <span id="nav-3-txt" class="truncate">แปลผลสู่แผนภูมิ 3 ทฤษฎี</span>
+          </button>
+          <button onclick="goStep(4)" id="nav-4" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition">
+            <span class="step-num w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-semibold shrink-0">4</span>
+            <span id="nav-4-txt" class="truncate">ท้าทายวิเคราะห์สถานการณ์</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Utility Actions -->
+      <div class="order-2 lg:order-3 flex items-center gap-1.5">
+        <button onclick="openSummaryModal()" class="px-2.5 py-1 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink hover:bg-sand transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span id="ui-summary-btn" class="hidden sm:inline">สรุปผล</span>
+        </button>
+        <button onclick="toggleLang()" class="px-2.5 py-1 rounded-lg bg-surface border border-hairline text-xs font-semibold text-ink hover:bg-sand transition flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+          <span id="ui-lang-btn">TH / EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3">
+
+    <!-- STEP 1: 6 VARIABLES COMPACT 3x2 GRID -->
+    <section id="step-1" class="panel-enter space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span id="s1-badge" class="inline-block px-2 py-0.5 rounded bg-sageSoft text-sage text-[10.5px] font-medium mb-1">
+            ขั้นที่ 1 • พื้นฐานกายภาพและสรีรวิทยา
+          </span>
+          <h2 id="s1-title" class="text-lg font-medium text-ink leading-tight">รู้จัก 6 ตัวแปรต้นของสภาวะน่าสบาย</h2>
+          <p id="s1-desc" class="text-xs text-muted">
+            แสดงครบทั้ง 6 ตัวแปรในหน้าเดียวด้วยอินโฟกราฟิกลายเส้นสถาปัตยกรรม — แตะการ์ดเพื่อเรียนรู้ทีละตัวแปร
+          </p>
+        </div>
+        <button onclick="goStep(2)" class="no-print self-start sm:self-auto px-3.5 py-1.5 rounded-lg bg-sage text-white text-xs font-medium hover:opacity-90 transition flex items-center gap-1.5 shrink-0">
+          <span id="s1-next">ไปขั้นที่ 2: กลไกการถ่ายเทความร้อน</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        <button onclick="setVarFilter('all')" id="vf-all" class="px-3 py-1 rounded-full border font-medium transition">ทั้งหมด (6 ตัวแปร)</button>
+        <button onclick="setVarFilter('env')" id="vf-env" class="px-3 py-1 rounded-full border font-medium transition">ปัจจัยกายภาพ / สภาพอากาศ (4)</button>
+        <button onclick="setVarFilter('human')" id="vf-human" class="px-3 py-1 rounded-full border font-medium transition">ปัจจัยมนุษย์ (2)</button>
+      </div>
+
+      <div id="vars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- STEP 2: HEAT TRANSFER IN HOUSE SECTION + EXPRESSIVE HUMAN + LIVE ADVISORY POP-UP -->
+    <section id="step-2" class="panel-enter hidden space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="s2-title" class="text-base sm:text-lg font-medium text-ink leading-tight">กลไกการถ่ายเทความร้อนในรูปตัดอาคาร (Heat Transfer in House Section)</h2>
+          <p id="s2-desc" class="text-[11px] text-muted">
+            ปรับตัวแปรทั้ง 6 เพื่อสังเกตสีหน้าและท่าทางของผู้อยู่อาศัย พร้อมป๊อปอัปวิเคราะห์คำแนะนำการปรับลดหรือออกแบบทันที
+          </p>
+        </div>
+        <button onclick="goStep(3)" class="no-print px-3.5 py-1.5 rounded-lg bg-sage text-white text-xs font-medium hover:opacity-90 transition flex items-center gap-1.5 shrink-0">
+          <span id="s2-next">ไปขั้นที่ 3: แผนภูมิ 3 ทฤษฎี</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        <!-- Sliders -->
+        <div class="lg:col-span-4 bg-surface border border-hairline rounded-2xl p-3.5 flex flex-col justify-between gap-2.5">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 id="s2-ctrl-title" class="font-medium text-xs sm:text-sm text-ink">แผงควบคุมตัวแปรทั้ง 6</h3>
+              <button onclick="resetDefaults()" id="btn-reset" class="text-[11px] text-muted hover:text-ink underline underline-offset-2">รีเซ็ตค่า</button>
+            </div>
+
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[11px]">
+                <span id="lbl-ta">1. อุณหภูมิอากาศ (Dry-bulb Temp)</span>
+                <span class="font-semibold text-terra tabular-nums"><span class="sync-ta">28.0</span> °C</span>
+              </div>
+              <input type="range" min="16" max="42" step="0.5" value="28" class="muji-range terra in-ta" oninput="onSliderChange('ta', this.value)" />
+            </div>
+
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[11px]">
+                <span id="lbl-rh">2. ความชื้นสัมพัทธ์ (RH)</span>
+                <span class="font-semibold text-slateBlue tabular-nums"><span class="sync-rh">60</span> %</span>
+              </div>
+              <input type="range" min="20" max="95" step="1" value="60" class="muji-range slate in-rh" oninput="onSliderChange('rh', this.value)" />
+            </div>
+
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[11px]">
+                <span id="lbl-v">3. ความเร็วลม (Air Speed)</span>
+                <span class="font-semibold text-sage tabular-nums"><span class="sync-v">0.4</span> m/s</span>
+              </div>
+              <input type="range" min="0" max="2.2" step="0.1" value="0.4" class="muji-range in-v" oninput="onSliderChange('v', this.value)" />
+            </div>
+
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[11px]">
+                <span id="lbl-mrt">4. อุณหภูมิรังสีเฉลี่ย (MRT)</span>
+                <span class="font-semibold text-ochre tabular-nums"><span class="sync-mrt">29.0</span> °C</span>
+              </div>
+              <input type="range" min="16" max="48" step="0.5" value="29" class="muji-range ochre in-mrt" oninput="onSliderChange('mrt', this.value)" />
+            </div>
+
+            <hr class="border-hairline" />
+
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[11px]">
+                <span id="lbl-met">5. อัตราการเผาผลาญ (Met)</span>
+                <span class="font-semibold text-muted tabular-nums"><span class="sync-met">1.0</span> met</span>
+              </div>
+              <input type="range" min="0.8" max="2.4" step="0.1" value="1.0" class="muji-range muted in-met" oninput="onSliderChange('met', this.value)" />
+            </div>
+
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[11px]">
+                <span id="lbl-clo">6. ความต้านทานเสื้อผ้า (Clo)</span>
+                <span class="font-semibold text-muted tabular-nums"><span class="sync-clo">0.5</span> clo</span>
+              </div>
+              <input type="range" min="0.3" max="1.2" step="0.1" value="0.5" class="muji-range muted in-clo" oninput="onSliderChange('clo', this.value)" />
+            </div>
+          </div>
+
+          <div id="s2-summary" class="p-2.5 rounded-xl bg-sageSoft/70 border border-sage/25 text-[11px] leading-relaxed text-ink"></div>
+        </div>
+
+        <!-- House Section + Expressive Character + Live Advisory Pop-up -->
+        <div class="lg:col-span-8 bg-surface border border-hairline rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 relative">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 id="s2-diag-title" class="font-medium text-xs sm:text-sm text-ink">รูปตัดบ้านพักอาศัยเขตร้อนชื้น</h3>
+              <span id="mood-pill" class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-sageSoft text-sage">ผ่อนคลายสบายตัว</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="pmv-badge" class="px-2 py-0.5 rounded text-xs font-semibold bg-sageSoft text-sage tabular-nums">PMV: +0.2</span>
+              <span id="ppd-badge" class="px-2 py-0.5 rounded text-xs font-medium bg-sand text-ink tabular-nums">PPD: 6%</span>
+            </div>
+          </div>
+
+          <div class="relative w-full rounded-xl bg-paper border border-hairline overflow-hidden">
+            <svg id="house-svg" viewBox="0 0 680 350" class="w-full h-auto max-h-[54vh] block mx-auto">
+              <defs>
+                <pattern id="secGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#EAE6DC" stroke-width="0.6"/>
+                </pattern>
+                <pattern id="slabHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="9" stroke="#9D988E" stroke-width="1" opacity="0.55"/>
+                </pattern>
+                <pattern id="insulWave" width="8" height="8" patternUnits="userSpaceOnUse">
+                  <path d="M0 4 Q2 0 4 4 T8 4" fill="none" stroke="#C4A35A" stroke-width="1" opacity="0.8"/>
+                </pattern>
+                <!-- Glowing radial Thermal Aura gradient -->
+                <radialGradient id="thermalAuraGrad" cx="50%" cy="50%" r="50%">
+                  <stop id="aura-stop-0" offset="0%" stop-color="#5A7362" stop-opacity="0.58"/>
+                  <stop id="aura-stop-1" offset="55%" stop-color="#5A7362" stop-opacity="0.22"/>
+                  <stop id="aura-stop-2" offset="100%" stop-color="#5A7362" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Wind arrow marker (left to right) -->
+                <marker id="arrow-wind" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#0ea5e9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+                <!-- Upward red evaporation arrow marker -->
+                <marker id="arrow-evap-red" viewBox="0 0 10 10" refX="5" refY="2" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1.5 8 L 5 1.5 L 8.5 8" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+                <!-- Solar radiation arrow marker (diagonal to roof) -->
+                <marker id="arrow-sun" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#d97706" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+              </defs>
+              <rect width="680" height="350" fill="url(#secGrid)"/>
+
+              <!-- Sun / Solar Heat Source (upper-left sky outside roof) -->
+              <g id="sun-source" transform="translate(88, 52)">
+                <circle cx="0" cy="0" r="24" fill="#fef3c7" opacity="0.65"/>
+                <circle cx="0" cy="0" r="14" fill="#f59e0b" stroke="#d97706" stroke-width="1.2"/>
+                <g stroke="#d97706" stroke-width="1.6" stroke-linecap="round">
+                  <line x1="0" y1="-22" x2="0" y2="-18"/>
+                  <line x1="0" y1="18" x2="0" y2="22"/>
+                  <line x1="-22" y1="0" x2="-18" y2="0"/>
+                  <line x1="18" y1="0" x2="22" y2="0"/>
+                  <line x1="-15.5" y1="-15.5" x2="-12.5" y2="-12.5"/>
+                  <line x1="12.5" y1="12.5" x2="15.5" y2="15.5"/>
+                  <line x1="-15.5" y1="15.5" x2="-12.5" y2="12.5"/>
+                  <line x1="12.5" y1="-12.5" x2="15.5" y2="-15.5"/>
+                </g>
+                <text id="svg-sun-lbl" x="0" y="-29" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b45309">แสงแดด • แหล่งความร้อน</text>
+              </g>
+              <!-- Diagonal Solar Radiation Arrows from Sun to Sloped Roof -->
+              <g stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.88">
+                <line x1="112" y1="62" x2="178" y2="86" marker-end="url(#arrow-sun)" class="flow-stream"/>
+                <line x1="118" y1="50" x2="220" y2="72" marker-end="url(#arrow-sun)" class="flow-stream"/>
+                <line x1="108" y1="74" x2="146" y2="96" marker-end="url(#arrow-sun)" class="flow-stream"/>
+              </g>
+
+              <!-- Ground & Floor Slab -->
+              <line x1="20" y1="292" x2="660" y2="292" stroke="#2C312E" stroke-width="1.6"/>
+              <rect x="115" y="292" width="450" height="18" fill="url(#slabHatch)" stroke="#2C312E" stroke-width="1.2"/>
+              <text id="svg-cond-lbl" x="340" y="335" text-anchor="middle" font-size="10" fill="#6A706C">พื้นคอนกรีต • การนำความร้อน (Floor Conduction)</text>
+              <g stroke="#6A706C" stroke-width="1.6" stroke-dasharray="3 3">
+                <line id="cond-a1" x1="324" y1="292" x2="324" y2="318" class="flow-stream"/>
+                <line id="cond-a2" x1="356" y1="292" x2="356" y2="318" class="flow-stream"/>
+              </g>
+
+              <!-- Interior Space -->
+              <rect x="128" y="128" width="424" height="164" fill="#FFFFFF" opacity="0.7"/>
+
+              <!-- Left & Right Walls with Openable Windows -->
+              <rect x="118" y="124" width="12" height="58" fill="#E6E2D8" stroke="#2C312E" stroke-width="1.2"/>
+              <rect x="118" y="236" width="12" height="56" fill="#E6E2D8" stroke="#2C312E" stroke-width="1.2"/>
+              <line x1="124" y1="182" x2="124" y2="236" stroke="#6B8EA5" stroke-width="1.6" stroke-dasharray="4 2"/>
+              <line x1="118" y1="182" x2="95" y2="196" stroke="#2C312E" stroke-width="1.4"/>
+
+              <rect x="550" y="124" width="12" height="58" fill="#E6E2D8" stroke="#2C312E" stroke-width="1.2"/>
+              <rect x="550" y="236" width="12" height="56" fill="#E6E2D8" stroke="#2C312E" stroke-width="1.2"/>
+              <line x1="556" y1="182" x2="556" y2="236" stroke="#6B8EA5" stroke-width="1.6" stroke-dasharray="4 2"/>
+              <line x1="562" y1="182" x2="585" y2="196" stroke="#2C312E" stroke-width="1.4"/>
+
+              <!-- Ceiling & Insulation -->
+              <rect x="122" y="122" width="436" height="8" fill="url(#insulWave)" stroke="#C4A35A" stroke-width="1"/>
+              <line x1="122" y1="130" x2="558" y2="130" stroke="#2C312E" stroke-width="1.2"/>
+              <text id="svg-insul-lbl" x="544" y="117" text-anchor="end" font-size="9.5" fill="#8A6E2F">ฉนวนกันความร้อนใต้หลังคา</text>
+
+              <!-- Pitched Roof + Eaves -->
+              <polygon points="58,126 340,26 622,126 606,126 340,36 74,126" fill="#ECE8DF" stroke="#2C312E" stroke-width="1.5"/>
+              <line x1="58" y1="126" x2="118" y2="126" stroke="#2C312E" stroke-width="1.2"/>
+              <line x1="562" y1="126" x2="622" y2="126" stroke="#2C312E" stroke-width="1.2"/>
+
+              <!-- Roof Radiation Vectors -->
+              <path id="rad-roof-l" d="M210 24 L240 52" stroke="#C98A63" stroke-width="2" stroke-dasharray="4 3" class="flow-stream"/>
+              <path id="rad-roof-r" d="M470 24 L440 52" stroke="#C98A63" stroke-width="2" stroke-dasharray="4 3" class="flow-stream"/>
+              <path id="rad-in-l" d="M210 130 Q222 158 242 174" fill="none" stroke="#C98A63" stroke-width="1.8" stroke-dasharray="5 4" class="flow-stream"/>
+              <path id="rad-in-r" d="M470 130 Q458 158 438 174" fill="none" stroke="#C98A63" stroke-width="1.8" stroke-dasharray="5 4" class="flow-stream"/>
+              <rect x="138" y="138" width="166" height="19" rx="4" fill="#FFFFFF" stroke="#E6E2D8" stroke-width="0.9"/>
+              <text id="svg-rad-lbl" x="221" y="151" text-anchor="middle" font-size="9.5" font-weight="500" fill="#C98A63">รังสีความร้อน MRT 29°C</text>
+
+              <!-- Cross-Ventilation Airflow: 3 clean, evenly spaced sky-blue lines (Left → Right) -->
+              <path id="wind-1" d="M42 194 C150 189, 250 199, 340 194 C430 189, 530 199, 638 194" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="10 6" marker-end="url(#arrow-wind)" class="flow-stream"/>
+              <path id="wind-2" d="M42 212 C150 207, 250 217, 340 212 C430 207, 530 217, 638 212" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="10 6" marker-end="url(#arrow-wind)" class="flow-stream"/>
+              <path id="wind-3" d="M42 230 C150 225, 250 235, 340 230 C430 225, 530 235, 638 230" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="10 6" marker-end="url(#arrow-wind)" class="flow-stream"/>
+              <rect x="144" y="248" width="124" height="19" rx="4" fill="#FFFFFF" stroke="#E6E2D8" stroke-width="0.9"/>
+              <text id="svg-wind-lbl" x="206" y="261" text-anchor="middle" font-size="9.5" font-weight="500" fill="#0ea5e9">ลมทะลุ 0.4 m/s</text>
+
+              <!-- Heat Evaporation Curves: clean red dashed arrows rising upward -->
+              <path id="evap-1" d="M322 182 Q316 168 322 154 T322 135" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-evap-red)" class="flow-stream"/>
+              <path id="evap-2" d="M340 176 Q346 162 340 148 T340 132" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-evap-red)" class="flow-stream"/>
+              <path id="evap-3" d="M358 182 Q364 168 358 154 T358 135" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-evap-red)" class="flow-stream"/>
+              <rect x="386" y="138" width="150" height="19" rx="4" fill="#FFFFFF" stroke="#E6E2D8" stroke-width="0.9"/>
+              <text id="svg-evap-lbl" x="461" y="151" text-anchor="middle" font-size="9.5" font-weight="500" fill="#dc2626">การระเหยเหงื่อ: ปานกลาง</text>
+
+              <!-- Glowing Radial Thermal Aura -->
+              <ellipse id="char-aura" cx="340" cy="236" rx="58" ry="72" fill="url(#thermalAuraGrad)" style="transition: all 0.25s ease;"/>
+
+              <!-- TRANSLUCENT WHITE (FROSTED) CLEAN HUMAN FIGURE -->
+              <g id="char-group" transform="translate(340, 290)">
+                <!-- Legs -->
+                <path id="char-legs" d="M-9 -44 L-2 -44 L-3 -3 L-11 -3 Z M2 -44 L9 -44 L11 -3 L3 -3 Z" fill="#FFFFFF" fill-opacity="0.72" stroke="#4A5550" stroke-width="1.15" stroke-linejoin="round"/>
+                <!-- Torso (frosted translucent white, subtle width shift with clo) -->
+                <path id="char-torso" d="M-12 -82 C-12 -85 -6 -86 0 -86 C6 -86 12 -85 12 -82 L10.5 -44 L-10.5 -44 Z" fill="#FFFFFF" fill-opacity="0.78" stroke="#4A5550" stroke-width="1.2" stroke-linejoin="round"/>
+                <!-- Arms (pose shifts dynamically with thermal stress) -->
+                <path id="char-arm-l" d="M-12 -80 L-22 -61 L-17 -44 L-13 -45 L-17 -60 L-9 -73 Z" fill="#FFFFFF" fill-opacity="0.74" stroke="#4A5550" stroke-width="1.1" stroke-linejoin="round"/>
+                <path id="char-arm-r" d="M12 -80 L22 -61 L17 -44 L13 -45 L17 -60 L9 -73 Z" fill="#FFFFFF" fill-opacity="0.74" stroke="#4A5550" stroke-width="1.1" stroke-linejoin="round"/>
+                <!-- Head (clean translucent white circle, no heavy black hair) -->
+                <circle cx="0" cy="-98" r="11.5" fill="#FFFFFF" fill-opacity="0.82" stroke="#4A5550" stroke-width="1.2"/>
+                <!-- Subtle minimalist eyes (updated dynamically) -->
+                <g id="char-eyes" fill="#4A5550">
+                  <circle cx="-4.2" cy="-98" r="1.35"/>
+                  <circle cx="4.2" cy="-98" r="1.35"/>
+                </g>
+                <!-- Subtle minimalist mouth (updated dynamically) -->
+                <path id="char-mouth" d="M-3.5 -93.5 Q0 -91 3.5 -93.5" fill="none" stroke="#4A5550" stroke-width="1.25" stroke-linecap="round"/>
+                <!-- Sweat drops (hot stress) -->
+                <g id="char-sweat" opacity="0">
+                  <path d="M-15 -102 C-15 -102 -18 -98 -18 -96 A3 3 0 00-12 -96 C-12 -98 -15 -102 -15 -102 Z" fill="#6B8EA5" opacity="0.85"/>
+                  <path d="M16 -99 C16 -99 14 -96 14 -94.5 A2.2 2.2 0 0018.4 -94.5 C18.4 -96 16 -99 16 -99 Z" fill="#6B8EA5" opacity="0.85"/>
+                </g>
+                <!-- Shiver marks (cold stress) -->
+                <g id="char-shiver" opacity="0" stroke="#6B8EA5" stroke-width="1.4" stroke-linecap="round">
+                  <path d="M-27 -78 L-31 -74 L-27 -70"/>
+                  <path d="M27 -78 L31 -74 L27 -70"/>
+                </g>
+              </g>
+            </svg>
+
+            <!-- Live Advisory Pop-up Card (appears when sliders change) -->
+            <div id="advisory-toast" class="hidden toast-pop absolute bottom-2.5 right-2.5 max-w-xs sm:max-w-sm bg-surface/95 backdrop-blur border border-sage/40 rounded-xl p-2.5 shadow-lg z-20">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-terra"></span>
+                    <span id="toast-title" class="text-[11px] font-semibold text-ink">คำแนะนำเชิงวิเคราะห์</span>
+                  </div>
+                  <p id="toast-body" class="text-[11px] text-muted leading-snug"></p>
+                </div>
+                <button onclick="dismissToast()" class="text-muted hover:text-ink text-xs px-1" aria-label="Dismiss">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PMV Scale Bar -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="pmv-lbl" class="font-medium text-ink">มาตรวัดความรู้สึกเชิงความร้อน (PMV Scale)</span>
+              <span id="pmv-status" class="font-semibold text-sage">อยู่ในเกณฑ์น่าสบาย</span>
+            </div>
+            <div class="relative h-2.5 w-full rounded-full overflow-hidden flex border border-hairline">
+              <div class="w-[41.6%] bg-gradient-to-r from-slateBlue to-[#B5CAD8]"></div>
+              <div class="w-[16.8%] bg-sage"></div>
+              <div class="w-[41.6%] bg-gradient-to-r from-ochre to-terra"></div>
+              <div id="pmv-marker" class="absolute top-0 bottom-0 w-1.5 bg-ink rounded-full transition-all duration-150" style="left: 53%;"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-muted tabular-nums">
+              <span id="pmv-min">-3 (หนาวมาก)</span>
+              <span>-1</span>
+              <span id="pmv-mid" class="font-semibold text-sage">0 (สบาย -0.5 ถึง +0.5)</span>
+              <span>+1</span>
+              <span id="pmv-max">+3 (ร้อนมาก)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: 3 BIOCLIMATIC CHARTS + ILLUSTRATED KÖPPEN-GEIGER + DYNAMIC DESIGN ENGINE -->
+    <section id="step-3" class="panel-enter hidden space-y-2">
+      <!-- Compact Toolbar -->
+      <div class="bg-surface border border-hairline rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div class="flex flex-wrap items-center gap-1">
+          <span id="preset-lbl" class="font-semibold text-muted mr-0.5">อากาศไทย:</span>
+          <button onclick="applyPreset(34.5, 65, 0.3, 37.0, 1.0, 0.5)" class="px-2 py-0.5 rounded bg-sand hover:bg-hairline font-medium transition" id="pre-bkk">กรุงเทพฯ ฤดูร้อน</button>
+          <button onclick="applyPreset(19.0, 58, 0.4, 20.0, 1.0, 0.8)" class="px-2 py-0.5 rounded bg-sand hover:bg-hairline font-medium transition" id="pre-cnx">เชียงใหม่ ฤดูหนาว</button>
+          <button onclick="applyPreset(30.0, 84, 0.8, 31.0, 1.0, 0.4)" class="px-2 py-0.5 rounded bg-sand hover:bg-hairline font-medium transition" id="pre-hkt">ภูเก็ต ฤดูฝน</button>
+          <button onclick="applyPreset(24.5, 50, 0.2, 25.0, 1.0, 0.7)" class="px-2 py-0.5 rounded bg-sand hover:bg-hairline font-medium transition" id="pre-ac">ห้องแอร์ออฟฟิศ</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1">
+          <span class="font-semibold text-muted mr-0.5">Köppen:</span>
+          <button onclick="setClimateZone('off')" id="kz-off" class="px-2 py-0.5 rounded-full border font-medium transition">ปิด</button>
+          <button onclick="setClimateZone('Af')" id="kz-Af" class="px-2 py-0.5 rounded-full border font-medium transition">Af/Am</button>
+          <button onclick="setClimateZone('Aw')" id="kz-Aw" class="px-2 py-0.5 rounded-full border font-medium transition">Aw</button>
+          <button onclick="setClimateZone('BWh')" id="kz-BWh" class="px-2 py-0.5 rounded-full border font-medium transition">BWh</button>
+          <button onclick="setClimateZone('Cfa')" id="kz-Cfa" class="px-2 py-0.5 rounded-full border font-medium transition">Cfa/Csb</button>
+          <button onclick="setClimateZone('Dfb')" id="kz-Dfb" class="px-2 py-0.5 rounded-full border font-medium transition">Dfb</button>
+        </div>
+
+        <div class="inline-flex bg-sand p-0.5 rounded-lg border border-hairline">
+          <button onclick="setChart('olgyay')" id="tab-olgyay" class="px-2.5 py-0.5 rounded-md font-medium transition">Olgyay</button>
+          <button onclick="setChart('givoni')" id="tab-givoni" class="px-2.5 py-0.5 rounded-md font-medium transition">Givoni</button>
+          <button onclick="setChart('psychro')" id="tab-psychro" class="px-2.5 py-0.5 rounded-md font-medium transition">Psychrometric</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        <!-- Chart Panel -->
+        <div class="lg:col-span-8 bg-surface border border-hairline rounded-2xl p-3 flex flex-col justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div>
+              <h3 id="chart-title" class="font-medium text-sm text-ink leading-tight"></h3>
+              <p id="chart-sub" class="text-[10.5px] text-muted"></p>
+            </div>
+            <div class="px-2 py-0.5 rounded bg-sand text-[11px] font-medium tabular-nums flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-terra"></span>
+              <span>Ta <span class="sync-ta">28.0</span>°C | RH <span class="sync-rh">60</span>% | v <span class="sync-v">0.4</span> m/s</span>
+            </div>
+          </div>
+
+          <div class="w-full flex items-center justify-center">
+            <svg id="chart-svg" viewBox="0 0 680 370" class="w-full h-auto max-h-[55vh] block rounded-xl bg-[#FAF9F5] border border-hairline"></svg>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-hairline text-[10px] text-muted">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-sage/45 border border-sage"></i> Comfort</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-slateBlue/40 border border-slateBlue"></i> Natural Vent.</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#2CA58D]/40 border border-[#2CA58D]"></i> Evaporative</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-ochre/40 border border-ochre"></i> Thermal Mass</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#7C72B8]/35 border border-[#7C72B8]"></i> Dehumidify/AC</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-terra/35 border border-terra"></i> Passive Solar</span>
+            </div>
+            <a id="chart-ref-link" href="https://press.princeton.edu/books/paperback/9780691169736/design-with-climate" target="_blank" rel="noopener" class="text-sage font-medium hover:underline whitespace-nowrap">
+              ↗ Ref: Olgyay (1963)
+            </a>
+          </div>
+        </div>
+
+        <!-- Controls + Live Dynamic Design Recommendation Engine -->
+        <div class="lg:col-span-4 bg-surface border border-hairline rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+          <div class="space-y-2">
+            <h3 id="s3-ctrl-title" class="font-medium text-xs sm:text-sm text-ink">ปรับค่าเพื่อดูพิกัดและรัศมีแปลผล</h3>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[11px]"><span>Ta (Dry-bulb Temp)</span><span class="font-semibold text-terra tabular-nums"><span class="sync-ta">28.0</span> °C</span></div>
+              <input type="range" min="16" max="42" step="0.5" value="28" class="muji-range terra in-ta" oninput="onSliderChange('ta', this.value)" />
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[11px]"><span>RH (Relative Humidity)</span><span class="font-semibold text-slateBlue tabular-nums"><span class="sync-rh">60</span> %</span></div>
+              <input type="range" min="20" max="95" step="1" value="60" class="muji-range slate in-rh" oninput="onSliderChange('rh', this.value)" />
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[11px]"><span>v (Air Speed)</span><span class="font-semibold text-sage tabular-nums"><span class="sync-v">0.4</span> m/s</span></div>
+              <input type="range" min="0" max="2.2" step="0.1" value="0.4" class="muji-range in-v" oninput="onSliderChange('v', this.value)" />
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[11px]"><span>MRT (Radiant Temp)</span><span class="font-semibold text-ochre tabular-nums"><span class="sync-mrt">29.0</span> °C</span></div>
+              <input type="range" min="16" max="48" step="0.5" value="29" class="muji-range ochre in-mrt" oninput="onSliderChange('mrt', this.value)" />
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-hairline space-y-1 text-[11px] text-muted">
+            <div class="flex justify-between"><span id="lbl-top">อุณหภูมิใช้งานจริง (Top):</span><span id="calc-top" class="font-semibold text-ink tabular-nums">28.5 °C</span></div>
+            <div class="flex justify-between"><span id="lbl-hr">อัตราส่วนความชื้น (W):</span><span id="calc-hr" class="font-semibold text-ink tabular-nums">14.2 g/kg</span></div>
+            <div class="flex justify-between"><span id="lbl-dist">ระยะห่างจากกรอบสบาย:</span><span id="calc-dist" class="font-semibold text-terra tabular-nums">0.5 °C</span></div>
+            <div class="flex justify-between"><span id="lbl-pmv">ดัชนี PMV / PPD:</span><span id="calc-pmv" class="font-semibold text-sage tabular-nums">+0.2 (6%)</span></div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-sageSoft/75 border border-sage/25 space-y-1">
+            <h4 id="rec-title" class="font-semibold text-xs text-ink leading-snug"></h4>
+            <p id="rec-body" class="text-[11px] text-muted leading-snug"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: SCENARIO-BASED QUIZZES -->
+    <section id="step-4" class="panel-enter hidden space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span id="s4-badge" class="inline-block px-2 py-0.5 rounded bg-sageSoft text-sage text-[10.5px] font-medium mb-1">
+            ขั้นที่ 4 • ท้าทายวิเคราะห์สถานการณ์
+          </span>
+          <h2 id="s4-title" class="text-lg font-medium text-ink leading-tight">แบบทดสอบเชิงสถานการณ์ 3 ข้อ</h2>
+          <p id="s4-desc" class="text-xs text-muted">
+            เลือกกลยุทธ์ทางสถาปัตยกรรมที่เหมาะสมที่สุดสำหรับแต่ละบริบท พร้อมคำอธิบายเชิงฟิสิกส์ทันที
+          </p>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-surface border border-hairline text-xs sm:text-sm font-medium">
+          <span id="score-lbl">คะแนนของคุณ:</span>
+          <span id="score-val" class="text-sage font-semibold tabular-nums ml-1">0 / 3</span>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- ================= VARIABLE LEARNING MODAL ================= -->
+  <div id="var-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/45 backdrop-blur-sm" onclick="if(event.target.id==='var-modal')closeVarModal()">
+    <div class="bg-surface border border-hairline rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-3.5" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="m-icon" class="w-11 h-11 rounded-xl bg-paper border border-hairline flex items-center justify-center shrink-0"></div>
+          <div>
+            <span id="m-tag" class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold mb-0.5"></span>
+            <h3 id="m-title" class="text-base font-medium text-ink leading-tight"></h3>
+            <p id="m-unit" class="text-xs text-muted"></p>
+          </div>
+        </div>
+        <button onclick="closeVarModal()" class="w-8 h-8 rounded-full bg-sand hover:bg-hairline flex items-center justify-center text-ink font-semibold" aria-label="Close">×</button>
+      </div>
+      <div class="space-y-2 text-xs leading-relaxed text-ink">
+        <div class="p-2.5 rounded-xl bg-paper border border-hairline">
+          <div id="m-lbl-origin" class="text-[10.5px] font-semibold text-muted mb-0.5">ที่มาทางวิทยาศาสตร์</div>
+          <p id="m-origin"></p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slateSoft/75 border border-slateBlue/25">
+          <div id="m-lbl-effect" class="text-[10.5px] font-semibold text-slateBlue mb-0.5">ผลกระทบต่อร่างกายมนุษย์</div>
+          <p id="m-effect"></p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-sageSoft/75 border border-sage/25">
+          <div id="m-lbl-ex" class="text-[10.5px] font-semibold text-sage mb-0.5">ตัวอย่างบริบทอาคารเขตร้อนชื้น</div>
+          <p id="m-ex"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-hairline">
+        <button onclick="stepModal(-1)" id="m-prev" class="px-3.5 py-1.5 rounded-lg bg-sand hover:bg-hairline text-xs font-medium text-ink">← ก่อนหน้า</button>
+        <span id="m-progress" class="text-xs font-semibold text-muted tabular-nums">1 / 6</span>
+        <button onclick="stepModal(1)" id="m-next" class="px-3.5 py-1.5 rounded-lg bg-sage hover:opacity-90 text-xs font-medium text-white">ถัดไป →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SUMMARY / PRINT MODAL ================= -->
+  <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/45 backdrop-blur-sm" onclick="if(event.target.id==='summary-modal')closeSummaryModal()">
+    <div class="bg-surface border border-hairline rounded-2xl max-w-xl w-full p-5 shadow-xl space-y-3.5" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 id="sum-title" class="text-base font-medium text-ink">สรุปผลการวิเคราะห์สภาวะน่าสบาย</h3>
+        <button onclick="closeSummaryModal()" class="w-8 h-8 rounded-full bg-sand hover:bg-hairline flex items-center justify-center text-ink font-semibold">×</button>
+      </div>
+      <div id="sum-content" class="p-3.5 rounded-xl bg-paper border border-hairline text-xs space-y-1.5 leading-relaxed"></div>
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="closeSummaryModal()" class="px-3.5 py-1.5 rounded-lg bg-sand text-xs font-medium text-ink">ปิด</button>
+        <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-sage text-xs font-medium text-white">พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ACADEMIC FOOTER ================= -->
+  <footer class="border-t border-hairline bg-surface/85 mt-2">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-1 text-[10.5px] text-muted leading-snug">
+      <div>
+        <span class="font-semibold text-ink">ComfortFlow Craft : สภาวะน่าสบายเชิงพลวัต</span> —
+        <span id="footer-credit">อาจารย์ณัชชา โลหะพิริยกุล สาขาวิชาสถาปัตยกรรมศาสตร์ คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ ศูนย์นนทบุรี</span>
+      </div>
+      <div class="md:text-right italic">
+        <span id="footer-disc">แบบจำลองเพื่อการศึกษาทางสถาปัตยกรรม (PMV/PPD &amp; แผนภูมิชีวภูมิอากาศเชิงเปรียบเทียบ)</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= APPLICATION JAVASCRIPT ================= -->
+  <script>
+    const state = {
+      lang: 'th',
+      step: 1,
+      varFilter: 'all',
+      modalIndex: 0,
+      chart: 'olgyay',
+      climateZone: 'off',
+      ta: 28.0,
+      rh: 60,
+      v: 0.4,
+      mrt: 29.0,
+      met: 1.0,
+      clo: 0.5,
+      answers: {},
+      toastTimer: null
+    };
+
+    const archIcons = {
+      ta: `<svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="11" y="4" width="6" height="14" rx="3"/><circle cx="14" cy="20" r="3.5"/><line x1="14" y1="10" x2="14" y2="17"/><line x1="19" y1="7" x2="22" y2="7"/><line x1="19" y1="10.5" x2="21.5" y2="10.5"/><line x1="19" y1="14" x2="22" y2="14"/></svg>`,
+      rh: `<svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4C14 4 7 12.2 7 17a7 7 0 0014 0c0-4.8-7-13-7-13z"/><path d="M10.5 17.5a3.5 3.5 0 003.5 3.5" stroke-dasharray="2 2"/></svg>`,
+      v:  `<svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h16a2.5 2.5 0 10-2.5-2.5"/><path d="M3 15h21"/><path d="M21 13l3 2-3 2"/><path d="M3 20h12a2 2 0 11-2 2"/></svg>`,
+      mrt:`<svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="11" r="4"/><line x1="14" y1="11" x2="21" y2="11" stroke-dasharray="2 2"/><line x1="13" y1="15" x2="21" y2="19" stroke-dasharray="2 2"/><line x1="22.5" y1="5" x2="22.5" y2="23" stroke-width="2"/></svg>`,
+      met:`<svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="6.5" r="2"/><path d="M14 9v6m0 0l-3 5m3-5l3 5"/><path d="M10 12h8"/><path d="M3 18h4l2-4 2.5 7 2-3h11.5" opacity="0.8"/></svg>`,
+      clo:`<svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="16" height="16" rx="1"/><line x1="6" y1="12" x2="22" y2="12"/><line x1="6" y1="17" x2="22" y2="17"/><line x1="10" y1="6" x2="6" y2="10" opacity="0.6"/><line x1="15" y1="6" x2="9" y2="12" opacity="0.6"/></svg>`
+    };
+
+    const variables = [
+      { id: 'ta', group: 'env', unit: '°C', accent: 'text-terra', tagTH: 'สภาพอากาศ 1', tagEN: 'Env 1',
+        titleTH: 'อุณหภูมิอากาศ (Dry-bulb Temp)', titleEN: 'Dry-bulb Temperature (Ta)',
+        originTH: 'อุณหภูมิอากาศโดยรอบที่วัดโดยไม่รับรังสีดวงอาทิตย์โดยตรง เป็นตัวกำหนดทิศทางการพาความร้อนระหว่างผิวหนังและอากาศ',
+        originEN: 'Ambient air temperature shielded from direct solar radiation, governing convective heat exchange.',
+        effectTH: 'เมื่อสูงกว่าอุณหภูมิผิวหนัง (~33°C) ร่างกายจะรับความร้อนเข้าแทนการระบายออก ทำให้รู้สึกอึดอัด',
+        effectEN: 'Above skin temperature (~33°C), the body gains heat instead of losing it.',
+        exTH: 'บ่ายฤดูร้อนในไทยมักสูง 33–38°C จึงต้องพึ่งร่มเงาและลมธรรมชาติ',
+        exEN: 'Thai summer afternoons reach 33–38°C, requiring shading and airflow.' },
+      { id: 'rh', group: 'env', unit: '%', accent: 'text-slateBlue', tagTH: 'สภาพอากาศ 2', tagEN: 'Env 2',
+        titleTH: 'ความชื้นสัมพัทธ์ (Relative Humidity)', titleEN: 'Relative Humidity (RH)',
+        originTH: 'สัดส่วนไอน้ำที่มีอยู่จริงในอากาศเทียบกับปริมาณไอน้ำสูงสุดที่อากาศ ณ อุณหภูมินั้นรับได้',
+        originEN: 'Ratio of actual water vapor pressure to saturation vapor pressure at the same temperature.',
+        effectTH: 'ยิ่งความชื้นสูง เหงื่อยิ่งระเหยได้ยาก ร่างกายระบายความร้อนช้าลงและรู้สึกเหนียวตัว',
+        effectEN: 'High humidity slows sweat evaporation and increases perceived mugginess.',
+        exTH: 'ภาคใต้และฤดูฝนมีความชื้น 75–90% ทำให้การทำความเย็นด้วยไอน้ำได้ผลจำกัด',
+        exEN: 'Coastal and rainy seasons (75–90% RH) limit evaporative cooling.' },
+      { id: 'v', group: 'env', unit: 'm/s', accent: 'text-sage', tagTH: 'สภาพอากาศ 3', tagEN: 'Env 3',
+        titleTH: 'ความเร็วลม (Air Speed)', titleEN: 'Air Speed (v)',
+        originTH: 'อัตราการเคลื่อนที่ของมวลอากาศรอบตัวผู้ใช้อาคารจากการเปิดช่องลมธรรมชาติหรือพัดลม',
+        originEN: 'Rate of air movement around occupants via natural ventilation or fans.',
+        effectTH: 'พัดพาชั้นอากาศอุ่นชื้นรอบผิวหนังออกและเร่งการระเหยเหงื่อ ลดอุณหภูมิรับรู้ได้ ~1.5–3.0°C',
+        effectEN: 'Strips the warm boundary layer and accelerates evaporation, cooling ~1.5–3.0°C.',
+        exTH: 'หัวใจของเรือนไทย เช่น ใต้ถุนสูงและหน้าต่างรับลมทะลุ (Cross Ventilation)',
+        exEN: 'Core of tropical vernacular design via raised floors and cross ventilation.' },
+      { id: 'mrt', group: 'env', unit: '°C', accent: 'text-ochre', tagTH: 'สภาพอากาศ 4', tagEN: 'Env 4',
+        titleTH: 'อุณหภูมิรังสีเฉลี่ย (Mean Radiant Temp)', titleEN: 'Mean Radiant Temperature (MRT)',
+        originTH: 'ค่าเฉลี่ยถ่วงน้ำหนักของอุณหภูมิพื้นผิวโดยรอบ (หลังคา ผนัง กระจก พื้น) ที่แผ่รังสีเข้าหาตัวคน',
+        originEN: 'Area-weighted average temperature of surrounding surfaces radiating heat to occupants.',
+        effectTH: 'แม้ลมเย็นแต่หากผนังข้างตัวร้อนจัด ร่างกายก็ยังคงรู้สึกร้อนผ่าวจากรังสี',
+        effectEN: 'Hot adjacent surfaces cause radiant discomfort despite moderate air temperature.',
+        exTH: 'ชายคายื่นยาว ฉนวนใต้หลังคา และแผงบังแดดทิศตะวันตกช่วยลด MRT ได้ตรงจุด',
+        exEN: 'Deep eaves, roof insulation, and west fins reduce MRT directly.' },
+      { id: 'met', group: 'human', unit: 'met', accent: 'text-muted', tagTH: 'ปัจจัยมนุษย์ 1', tagEN: 'Human 1',
+        titleTH: 'อัตราการเผาผลาญ (Metabolic Rate)', titleEN: 'Metabolic Rate (met)',
+        originTH: 'พลังงานความร้อนภายในที่ร่างกายผลิตขึ้นตามระดับกิจกรรม (1.0 = นั่งทำงาน, 1.6 = เดินช้า)',
+        originEN: 'Internal heat generated by activity (1.0 = seated, 1.6 = slow walking).',
+        effectTH: 'กิจกรรมที่ออกแรงมากสร้างความร้อนภายในสูง จึงต้องการสภาพแวดล้อมที่เย็นกว่า',
+        effectEN: 'Higher activity increases internal heat production, shifting comfort cooler.',
+        exTH: 'สตูดิโอออกแบบที่นักศึกษาเดินทำงานควรมีลมหมุนเวียนมากกว่าห้องบรรยาย',
+        exEN: 'Active studios benefit from higher airflow than static lecture rooms.' },
+      { id: 'clo', group: 'human', unit: 'clo', accent: 'text-muted', tagTH: 'ปัจจัยมนุษย์ 2', tagEN: 'Human 2',
+        titleTH: 'ความต้านทานเสื้อผ้า (Clothing Insulation)', titleEN: 'Clothing Insulation (clo)',
+        originTH: 'ค่าฉนวนกันความร้อนของเครื่องแต่งกาย (0.5 = ชุดลำลองหน้าร้อน, 1.0 = ชุดสูทเต็มตัว)',
+        originEN: 'Thermal resistance of clothing (0.5 = light summer wear, 1.0 = suit).',
+        effectTH: 'เสื้อผ้าหนาเก็บความร้อนและเหงื่อไว้ ทำให้อุณหภูมิที่รู้สึกสบายลดต่ำลง',
+        effectEN: 'Heavier clothing traps heat and shifts the comfort zone downward.',
+        exTH: 'การแต่งกายแบบเบาในสำนักงานเขตร้อน (0.4–0.5 clo) ลดภาระเครื่องปรับอากาศได้มาก',
+        exEN: 'Light tropical dress codes (0.4–0.5 clo) cut cooling loads significantly.' }
+    ];
+
+    const climateZones = {
+      Af:  { labelTH: 'ร้อนชื้น (Af/Am)', labelEN: 'Tropical Rainforest (Af/Am)', tMin: 26, tMax: 34, rhMin: 68, rhMax: 92, color: '#2CA58D' },
+      Aw:  { labelTH: 'ร้อนสลับแล้ง (Aw)', labelEN: 'Tropical Savanna (Aw)', tMin: 24, tMax: 36, rhMin: 40, rhMax: 78, color: '#C4A35A' },
+      BWh: { labelTH: 'ทะเลทราย (BWh)', labelEN: 'Arid Desert (BWh)', tMin: 28, tMax: 41, rhMin: 18, rhMax: 38, color: '#C98A63' },
+      Cfa: { labelTH: 'อบอุ่น (Cfa/Csb)', labelEN: 'Temperate (Cfa/Csb)', tMin: 18, tMax: 28, rhMin: 40, rhMax: 72, color: '#6B8EA5' },
+      Dfb: { labelTH: 'เขตหนาว (Dfb)', labelEN: 'Continental (Dfb)', tMin: 18, tMax: 23, rhMin: 45, rhMax: 75, color: '#7C72B8' }
+    };
+
+    const chartRefs = {
+      olgyay:  { text: '↗ Ref: Olgyay (1963) — Design with Climate', url: 'https://press.princeton.edu/books/paperback/9780691169736/design-with-climate' },
+      givoni:  { text: '↗ Ref: Givoni (1992) — Building Bioclimatic Chart', url: 'https://www.sciencedirect.com/science/article/pii/037877889290047K' },
+      psychro: { text: '↗ Ref: ASHRAE 55 / CBE Clima Tool', url: 'https://comfort.cbe.berkeley.edu/' }
+    };
+
+    const quizzes = [
+      {
+        id: 'q1', titleTH: 'สถานการณ์ที่ 1: ห้องเรียนบ่ายแดดส่องทิศตะวันตก', titleEN: 'Scenario 1: West-facing Classroom in Afternoon Sun',
+        metrics: 'Ta 34.0°C • RH 65% • v 0.2 m/s • MRT 37.5°C',
+        qTH: 'ผนังฝั่งตะวันตกแผ่รังสีความร้อนสูงและลมนิ่ง ควรเลือกกลยุทธ์ใดก่อน?',
+        qEN: 'West wall radiates heat and air is stagnant. Which strategy comes first?',
+        opts: [
+          { k: 'a', th: 'ติดตั้งแผงบังแดดลด MRT และเปิดช่องลมทะลุ (Cross Ventilation)', en: 'Add shading to lower MRT and enable cross ventilation' },
+          { k: 'b', th: 'พ่นละอองน้ำกลางห้องเพื่อเพิ่มความชื้น', en: 'Spray mist indoors to raise humidity' },
+          { k: 'c', th: 'ปิดหน้าต่างทุกบานโดยไม่บังแดด', en: 'Seal all windows without shading' }
+        ],
+        ans: 'a',
+        expTH: 'ความชื้น 65% สูงอยู่แล้ว การเพิ่มไอน้ำยิ่งทำให้อึดอัด การบังแดดลด MRT และลมทะลุช่วยพาความร้อนออกได้ตรงจุด',
+        expEN: 'At 65% RH, adding mist worsens discomfort; shading lowers MRT and cross ventilation removes heat.'
+      },
+      {
+        id: 'q2', titleTH: 'สถานการณ์ที่ 2: ลมนิ่งความชื้นสูงหลังฝนตก', titleEN: 'Scenario 2: Stagnant Humid Air After Rain',
+        metrics: 'Ta 30.0°C • RH 84% • v 0.1 m/s • MRT 31.0°C',
+        qTH: 'อากาศชื้นจัดจนเหงื่อไม่ระเหย ควรแก้ไขด้วยวิธีใด?',
+        qEN: 'High humidity blocks sweat evaporation. What helps most?',
+        opts: [
+          { k: 'a', th: 'เพิ่มความเร็วลมเป็น 1.0–1.5 m/s ด้วยพัดลมเพดานหรือลมธรรมชาติ', en: 'Raise air speed to 1.0–1.5 m/s with fans or breeze' },
+          { k: 'b', th: 'ฉีดพรมน้ำรอบอาคารต่อเนื่อง', en: 'Continuously spray water around the envelope' },
+          { k: 'c', th: 'กั้นผนังทึบทุกด้าน', en: 'Enclose with solid walls' }
+        ],
+        ans: 'a',
+        expTH: 'เมื่อ RH > 80% การระเหยน้ำทำได้น้อย ความเร็วลมช่วยพัดชั้นอากาศอิ่มตัวรอบผิวหนังออก',
+        expEN: 'Above 80% RH, airflow strips the saturated boundary layer around skin to restore cooling.'
+      },
+      {
+        id: 'q3', titleTH: 'สถานการณ์ที่ 3: พื้นที่กึ่งภายนอกเขตอากาศร้อนแห้ง', titleEN: 'Scenario 3: Semi-outdoor Space in Hot-Dry Climate',
+        metrics: 'Ta 35.5°C • RH 36% • v 0.5 m/s • MRT 30.0°C',
+        qTH: 'อากาศร้อนแต่ความชื้นต่ำ กลยุทธ์ใดทำงานได้ดีที่สุด?',
+        qEN: 'Hot-dry conditions favor which architectural strategy?',
+        opts: [
+          { k: 'a', th: 'มวลความร้อนสูง (Thermal Mass) ร่วมกับการระเหยน้ำ (Evaporative Cooling)', en: 'Thermal mass combined with evaporative cooling' },
+          { k: 'b', th: 'ผนังกระจกใสรับแดดโดยตรง', en: 'Unshaded full-height glazing' },
+          { k: 'c', th: 'ทาสีหลังคาสีเข้มเพื่อรับรังสี', en: 'Dark roof coating to absorb heat' }
+        ],
+        ans: 'a',
+        expTH: 'เมื่อ RH < 40% ทั้งมวลความร้อนสูงและการระเหยน้ำช่วยลดอุณหภูมิได้อย่างมีประสิทธิภาพ',
+        expEN: 'Below 40% RH, thermal mass and evaporative cooling both lower temperatures effectively.'
+      }
+    ];
+
+    function humidityRatio(t, rh) {
+      const es = 6.112 * Math.exp((17.67 * t) / (t + 243.5));
+      const e = (rh / 100) * es;
+      return Math.max(0, (621.97 * e) / (1013.25 - e));
+    }
+    function windCooling(v) {
+      return v <= 0.1 ? 0 : Math.min(3.5, 2.25 * Math.pow(v, 0.55));
+    }
+    function calcPMV() {
+      const top = (state.ta + state.mrt) / 2;
+      const eff = top - windCooling(state.v) + (state.rh - 50) * 0.03 + (state.met - 1.0) * 3.0 + (state.clo - 0.5) * 3.5;
+      return Math.max(-3.0, Math.min(3.0, (eff - 25.0) / 3.2));
+    }
+    function calcPPD(pmv) {
+      return Math.round(Math.max(5, Math.min(100, 100 - 95 * Math.exp(-0.03353 * Math.pow(pmv, 4) - 0.2179 * Math.pow(pmv, 2)))));
+    }
+
+    function goStep(n) {
+      state.step = n;
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`step-${i}`);
+        const nav = document.getElementById(`nav-${i}`);
+        const num = nav.querySelector('.step-num');
+        if (i === n) {
+          panel.classList.remove('hidden');
+          nav.className = 'flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-sage bg-sageSoft text-ink text-xs font-semibold transition';
+          num.className = 'step-num w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-semibold shrink-0 bg-sage text-white';
+        } else {
+          panel.classList.add('hidden');
+          nav.className = 'flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-hairline bg-surface text-muted hover:bg-sand text-xs font-medium transition';
+          num.className = 'step-num w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-semibold shrink-0 bg-sand text-muted';
+        }
+      }
+      if (n === 3) drawChart();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setVarFilter(f) {
+      state.varFilter = f;
+      ['all', 'env', 'human'].forEach(k => {
+        document.getElementById(`vf-${k}`).className = k === f
+          ? 'px-3 py-1 rounded-full border border-sage bg-sageSoft text-sage text-xs font-semibold transition'
+          : 'px-3 py-1 rounded-full border border-hairline bg-surface text-muted text-xs font-medium hover:bg-sand transition';
+      });
+      renderVars();
+    }
+
+    function renderVars() {
+      const en = state.lang === 'en';
+      const list = variables.map((v, idx) => ({ ...v, idx })).filter(v => state.varFilter === 'all' || v.group === state.varFilter);
+      document.getElementById('vars-grid').innerHTML = list.map(v => `
+        <button onclick="openVarModal(${v.idx})" class="text-left group bg-surface border border-hairline hover:border-sage rounded-2xl p-4 transition flex flex-col justify-between gap-2.5 h-full">
+          <div class="flex items-start justify-between w-full">
+            <div class="w-11 h-11 rounded-xl bg-paper border border-hairline group-hover:bg-sageSoft transition flex items-center justify-center ${v.accent}">
+              ${archIcons[v.id]}
+            </div>
+            <span class="px-2 py-0.5 rounded-md ${v.group === 'env' ? 'bg-slateSoft text-slateBlue' : 'bg-ochreSoft text-ochre'} text-[10px] font-semibold">
+              ${en ? v.tagEN : v.tagTH}
+            </span>
+          </div>
+          <div class="space-y-0.5">
+            <h3 class="font-medium text-sm sm:text-base text-ink group-hover:text-sage transition leading-snug">${en ? v.titleEN : v.titleTH}</h3>
+            <p class="text-[11px] text-muted">${en ? 'Unit' : 'หน่วย'}: <span class="font-medium text-ink">${v.unit}</span></p>
+          </div>
+          <div class="pt-2 border-t border-hairline/70 flex items-center justify-between text-[11px] font-medium text-sage">
+            <span>${en ? 'Tap to explore' : 'แตะเพื่อเรียนรู้รายละเอียด'}</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function openVarModal(idx) {
+      state.modalIndex = idx;
+      updateModal();
+      const m = document.getElementById('var-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeVarModal() {
+      const m = document.getElementById('var-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function stepModal(d) {
+      state.modalIndex = (state.modalIndex + d + variables.length) % variables.length;
+      updateModal();
+    }
+    function updateModal() {
+      const en = state.lang === 'en';
+      const v = variables[state.modalIndex];
+      const icon = document.getElementById('m-icon');
+      icon.innerHTML = archIcons[v.id];
+      icon.className = `w-11 h-11 rounded-xl bg-paper border border-hairline flex items-center justify-center shrink-0 ${v.accent}`;
+      const tag = document.getElementById('m-tag');
+      tag.textContent = en ? v.tagEN : v.tagTH;
+      tag.className = `inline-block px-2 py-0.5 rounded text-[10px] font-semibold mb-0.5 ${v.group === 'env' ? 'bg-slateSoft text-slateBlue' : 'bg-ochreSoft text-ochre'}`;
+      document.getElementById('m-title').textContent = en ? v.titleEN : v.titleTH;
+      document.getElementById('m-unit').textContent = `${en ? 'Unit' : 'หน่วย'}: ${v.unit}`;
+      document.getElementById('m-lbl-origin').textContent = en ? 'Scientific Origin' : 'ที่มาทางวิทยาศาสตร์';
+      document.getElementById('m-origin').textContent = en ? v.originEN : v.originTH;
+      document.getElementById('m-lbl-effect').textContent = en ? 'Physiological Impact' : 'ผลกระทบต่อร่างกายมนุษย์';
+      document.getElementById('m-effect').textContent = en ? v.effectEN : v.effectTH;
+      document.getElementById('m-lbl-ex').textContent = en ? 'Tropical Architecture Context' : 'ตัวอย่างบริบทอาคารเขตร้อนชื้น';
+      document.getElementById('m-ex').textContent = en ? v.exEN : v.exTH;
+      document.getElementById('m-progress').textContent = `${state.modalIndex + 1} / ${variables.length}`;
+      document.getElementById('m-prev').textContent = en ? '← Previous' : '← ก่อนหน้า';
+      document.getElementById('m-next').textContent = en ? 'Next →' : 'ถัดไป →';
+    }
+
+    function openSummaryModal() {
+      const en = state.lang === 'en';
+      const pmv = calcPMV();
+      const ppd = calcPPD(pmv);
+      const top = (state.ta + state.mrt) / 2;
+      const hr = humidityRatio(state.ta, state.rh);
+      document.getElementById('sum-content').innerHTML = en
+        ? `<p><strong>Inputs:</strong> Ta ${state.ta.toFixed(1)}°C, RH ${state.rh}%, v ${state.v.toFixed(1)} m/s, MRT ${state.mrt.toFixed(1)}°C, Met ${state.met.toFixed(1)}, Clo ${state.clo.toFixed(1)}</p>
+           <p><strong>Derived:</strong> Operative Temp ${top.toFixed(1)}°C, W ${hr.toFixed(1)} g/kg, PMV ${(pmv>=0?'+':'')+pmv.toFixed(1)}, PPD ${ppd}%</p>
+           <p><strong>Design Action:</strong> ${document.getElementById('rec-body').textContent}</p>`
+        : `<p><strong>ตัวแปรต้น:</strong> Ta ${state.ta.toFixed(1)}°C, RH ${state.rh}%, v ${state.v.toFixed(1)} m/s, MRT ${state.mrt.toFixed(1)}°C, Met ${state.met.toFixed(1)}, Clo ${state.clo.toFixed(1)}</p>
+           <p><strong>ผลคำนวณ:</strong> อุณหภูมิใช้งานจริง ${top.toFixed(1)}°C, อัตราส่วนความชื้น ${hr.toFixed(1)} g/kg, PMV ${(pmv>=0?'+':'')+pmv.toFixed(1)}, PPD ${ppd}%</p>
+           <p><strong>ข้อเสนอแนะ:</strong> ${document.getElementById('rec-body').textContent}</p>`;
+      const m = document.getElementById('summary-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeSummaryModal() {
+      const m = document.getElementById('summary-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function onSliderChange(key, val) {
+      state[key] = parseFloat(val);
+      syncAll();
+      if (state.step === 2) triggerAdvisoryToast(key);
+    }
+
+    function applyPreset(ta, rh, v, mrt, met, clo) {
+      state.ta = ta; state.rh = rh; state.v = v; state.mrt = mrt; state.met = met; state.clo = clo;
+      syncAll();
+    }
+    function resetDefaults() { applyPreset(28.0, 60, 0.4, 29.0, 1.0, 0.5); }
+
+    function triggerAdvisoryToast(changedKey) {
+      const en = state.lang === 'en';
+      const pmv = calcPMV();
+      const toast = document.getElementById('advisory-toast');
+      const title = document.getElementById('toast-title');
+      const body = document.getElementById('toast-body');
+
+      let msg = '';
+      if (changedKey === 'mrt' && state.mrt > 33) {
+        msg = en ? `MRT is ${state.mrt.toFixed(1)}°C — add deep eaves, west fins, and roof insulation.` : `MRT สูง ${state.mrt.toFixed(1)}°C — ควรเพิ่มชายคายื่น แผงบังแดดตะวันตก และฉนวนใต้หลังคา`;
+      } else if (changedKey === 'rh' && state.rh > 75) {
+        msg = en ? `RH is ${state.rh}% — sweat evaporation drops; boost airflow to ≥ 1.0 m/s.` : `ความชื้นสูง ${state.rh}% — เหงื่อระเหยยาก ควรเพิ่มลม ≥ 1.0 m/s หรือลดความชื้น`;
+      } else if (changedKey === 'v' && state.v < 0.3 && state.ta > 28) {
+        msg = en ? `Air speed is low (${state.v.toFixed(1)} m/s) — open cross-ventilation windows.` : `ลมนิ่ง (${state.v.toFixed(1)} m/s) — เปิดช่องลมรับลมทะลุหรือใช้พัดลมเพดานช่วย`;
+      } else if (pmv > 0.7) {
+        msg = en ? `Warm stress (PMV +${pmv.toFixed(1)}) — reduce Ta/MRT or wear lighter clothing (Clo).` : `รู้สึกร้อนเกินเกณฑ์ (PMV +${pmv.toFixed(1)}) — ลด Ta/MRT หรือลดความหนาเสื้อผ้า (Clo)`;
+      } else if (pmv < -0.7) {
+        msg = en ? `Cool stress (PMV ${pmv.toFixed(1)}) — close windward openings or raise Clo.` : `รู้สึกเย็นเกินเกณฑ์ (PMV ${pmv.toFixed(1)}) — ลดลมปะทะหรือเพิ่มความหนาเสื้อผ้า (Clo)`;
+      } else {
+        msg = en ? `Balanced state (PMV ${(pmv>=0?'+':'')+pmv.toFixed(1)}) — maintain shading and gentle breeze.` : `สมดุลน่าสบาย (PMV ${(pmv>=0?'+':'')+pmv.toFixed(1)}) — คงร่มเงาและการระบายอากาศธรรมชาติ`;
+      }
+
+      title.textContent = en ? 'Live Adjustment Advisory' : 'คำแนะนำหลังปรับตัวแปร';
+      body.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => toast.classList.add('hidden'), 4800);
+    }
+    function dismissToast() { document.getElementById('advisory-toast').classList.add('hidden'); }
+
+    function updateCharacterExpression(pmv) {
+      const grp = document.getElementById('char-group');
+      const torso = document.getElementById('char-torso');
+      const armL = document.getElementById('char-arm-l');
+      const armR = document.getElementById('char-arm-r');
+      const eyes = document.getElementById('char-eyes');
+      const mouth = document.getElementById('char-mouth');
+      const sweat = document.getElementById('char-sweat');
+      const shiver = document.getElementById('char-shiver');
+      const pill = document.getElementById('mood-pill');
+      const en = state.lang === 'en';
+
+      // Keep translucent white fill; adjust width subtly for clo
+      const cloScale = 0.90 + (state.clo - 0.3) * 0.25;
+      torso.setAttribute('transform', `scale(${cloScale.toFixed(2)}, 1)`);
+      torso.setAttribute('fill', '#FFFFFF');
+      torso.setAttribute('fill-opacity', state.clo >= 0.8 ? '0.88' : '0.74');
+
+      grp.classList.remove('shiver-active');
+      sweat.setAttribute('opacity', '0');
+      shiver.setAttribute('opacity', '0');
+
+      if (pmv > 1.0) {
+        // Hot / sweating / fanning
+        armL.setAttribute('d', 'M-12 -80 L-25 -96 L-21 -104 L-17 -102 L-20 -95 L-9 -74 Z');
+        armR.setAttribute('d', 'M12 -80 L25 -95 L22 -103 L18 -101 L20 -94 L9 -74 Z');
+        eyes.innerHTML = `<path d="M-7 -99 L-2 -97 L-7 -95" fill="none" stroke="#4A5550" stroke-width="1.25"/><path d="M7 -99 L2 -97 L7 -95" fill="none" stroke="#4A5550" stroke-width="1.25"/>`;
+        mouth.setAttribute('d', 'M-3.5 -91.5 Q0 -95.5 3.5 -91.5');
+        sweat.setAttribute('opacity', state.rh > 65 ? '1' : '0.75');
+        pill.textContent = en ? 'Hot & Sweating' : 'ร้อนจัด • เหงื่อออก';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-terraSoft text-terra';
+      } else if (pmv < -0.7) {
+        // Cold / hugging arms / shivering
+        grp.classList.add('shiver-active');
+        armL.setAttribute('d', 'M-12 -80 L-3 -72 L8 -71 L8 -67 L-5 -68 L-11 -75 Z');
+        armR.setAttribute('d', 'M12 -80 L4 -69 L-6 -68 L-6 -64 L5 -65 L11 -74 Z');
+        eyes.innerHTML = `<circle cx="-4.2" cy="-98" r="1.35"/><circle cx="4.2" cy="-98" r="1.35"/>`;
+        mouth.setAttribute('d', 'M-3 -92 L-1 -93.5 L1 -92 L3 -93.5');
+        shiver.setAttribute('opacity', '1');
+        pill.textContent = en ? 'Chilly / Shivering' : 'หนาวเย็น • ตัวสั่น';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-slateSoft text-slateBlue';
+      } else if (state.met >= 1.5) {
+        // Active / energetic
+        armL.setAttribute('d', 'M-12 -80 L-23 -66 L-18 -54 L-14 -56 L-18 -66 L-9 -74 Z');
+        armR.setAttribute('d', 'M12 -80 L23 -92 L20 -100 L16 -98 L18 -92 L9 -74 Z');
+        eyes.innerHTML = `<circle cx="-4.2" cy="-98" r="1.4"/><circle cx="4.2" cy="-98" r="1.4"/>`;
+        mouth.setAttribute('d', 'M-4 -94 Q0 -90 4 -94');
+        pill.textContent = en ? 'Active & Warm' : 'กระฉับกระเฉง';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-ochreSoft text-ochre';
+      } else {
+        // Relaxed comfort
+        armL.setAttribute('d', 'M-12 -80 L-22 -61 L-17 -44 L-13 -45 L-17 -60 L-9 -73 Z');
+        armR.setAttribute('d', 'M12 -80 L22 -61 L17 -44 L13 -45 L17 -60 L9 -73 Z');
+        eyes.innerHTML = `<circle cx="-4.2" cy="-98" r="1.35"/><circle cx="4.2" cy="-98" r="1.35"/>`;
+        mouth.setAttribute('d', 'M-4.2 -94.2 Q0 -90.2 4.2 -94.2');
+        pill.textContent = en ? 'Relaxed & Comfortable' : 'ผ่อนคลายสบายตัว';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-sageSoft text-sage';
+      }
+    }
+
+    function syncAll() {
+      const en = state.lang === 'en';
+      document.querySelectorAll('.sync-ta').forEach(e => e.textContent = state.ta.toFixed(1));
+      document.querySelectorAll('.sync-rh').forEach(e => e.textContent = Math.round(state.rh));
+      document.querySelectorAll('.sync-v').forEach(e => e.textContent = state.v.toFixed(1));
+      document.querySelectorAll('.sync-mrt').forEach(e => e.textContent = state.mrt.toFixed(1));
+      document.querySelectorAll('.sync-met').forEach(e => e.textContent = state.met.toFixed(1));
+      document.querySelectorAll('.sync-clo').forEach(e => e.textContent = state.clo.toFixed(1));
+
+      document.querySelectorAll('.in-ta').forEach(e => e.value = state.ta);
+      document.querySelectorAll('.in-rh').forEach(e => e.value = state.rh);
+      document.querySelectorAll('.in-v').forEach(e => e.value = state.v);
+      document.querySelectorAll('.in-mrt').forEach(e => e.value = state.mrt);
+      document.querySelectorAll('.in-met').forEach(e => e.value = state.met);
+      document.querySelectorAll('.in-clo').forEach(e => e.value = state.clo);
+
+      const top = (state.ta + state.mrt) / 2;
+      const wOff = windCooling(state.v);
+      const hr = humidityRatio(state.ta, state.rh);
+      const pmv = calcPMV();
+      const ppd = calcPPD(pmv);
+      const pmvStr = (pmv >= 0 ? '+' : '') + pmv.toFixed(1);
+      const dist = Math.max(0, Math.abs((top - wOff) - 24.25) - 3.25);
+
+      document.getElementById('calc-top').textContent = `${top.toFixed(1)} °C`;
+      document.getElementById('calc-hr').textContent = `${hr.toFixed(1)} g/kg`;
+      document.getElementById('calc-dist').textContent = dist === 0 ? (en ? 'Inside Zone' : 'อยู่ในกรอบ') : `${dist.toFixed(1)} °C`;
+      document.getElementById('calc-pmv').textContent = `${pmvStr} (${ppd}%)`;
+      document.getElementById('pmv-badge').textContent = `PMV: ${pmvStr}`;
+      document.getElementById('ppd-badge').textContent = `PPD: ${ppd}%`;
+
+      const pct = ((pmv + 3) / 6) * 100;
+      document.getElementById('pmv-marker').style.left = `calc(${Math.max(0, Math.min(100, pct))}% - 3px)`;
+
+      let color = '#5A7362', status = en ? 'Comfortable' : 'อยู่ในเกณฑ์น่าสบาย';
+      if (pmv > 1.0) { color = '#D96B52'; status = en ? 'Hot Discomfort' : 'ร้อนอึดอัดเกินเกณฑ์'; }
+      else if (pmv > 0.5) { color = '#D4A04A'; status = en ? 'Slightly Warm' : 'ค่อนข้างอุ่น'; }
+      else if (pmv < -0.5) { color = '#5A94B8'; status = en ? 'Cool' : 'เย็นกว่าเกณฑ์น่าสบาย'; }
+
+      document.getElementById('pmv-badge').style.backgroundColor = color + '22';
+      document.getElementById('pmv-badge').style.color = color;
+      document.getElementById('pmv-status').textContent = status;
+      document.getElementById('pmv-status').style.color = color;
+
+      // Update glowing radial Thermal Aura color
+      ['aura-stop-0', 'aura-stop-1', 'aura-stop-2'].forEach(id => {
+        const stop = document.getElementById(id);
+        if (stop) stop.setAttribute('stop-color', color);
+      });
+
+      // Dynamic SVG vector weights
+      const radW = Math.max(1.1, Math.min(4.0, 1.1 + (state.mrt - 16) * 0.09));
+      ['rad-in-l', 'rad-in-r'].forEach(id => document.getElementById(id).setAttribute('stroke-width', radW));
+      const windW = Math.max(1.0, Math.min(4.4, 1.0 + state.v * 1.55));
+      ['wind-1', 'wind-2', 'wind-3'].forEach(id => document.getElementById(id).setAttribute('stroke-width', windW));
+      const evapW = state.rh >= 80 ? 1.0 : state.rh >= 60 ? 1.8 : 2.8;
+      ['evap-1', 'evap-2', 'evap-3'].forEach(id => document.getElementById(id).setAttribute('stroke-width', evapW));
+
+      document.getElementById('svg-rad-lbl').textContent = `${en ? 'Radiation' : 'รังสีความร้อน'} MRT ${state.mrt.toFixed(0)}°C`;
+      document.getElementById('svg-wind-lbl').textContent = `${en ? 'Breeze' : 'ลมทะลุ'} ${state.v.toFixed(1)} m/s`;
+      document.getElementById('svg-sun-lbl').textContent = en ? 'Solar Radiation' : 'แสงแดด • แหล่งความร้อน';
+      document.getElementById('svg-evap-lbl').textContent = `${en ? 'Evaporation' : 'การระเหยเหงื่อ'}: ${state.rh >= 80 ? (en?'Low':'ต่ำ') : state.rh >= 60 ? (en?'Med':'ปานกลาง') : (en?'High':'ดี')}`;
+
+      document.getElementById('s2-summary').innerHTML = en
+        ? `<strong>Summary:</strong> Top <strong>${top.toFixed(1)}°C</strong>, wind cools ~<strong>${wOff.toFixed(1)}°C</strong> (PMV <strong>${pmvStr}</strong>, PPD <strong>${ppd}%</strong>).`
+        : `<strong>สรุป:</strong> อุณหภูมิใช้งานจริง <strong>${top.toFixed(1)}°C</strong> ลมช่วยลด ~<strong>${wOff.toFixed(1)}°C</strong> (PMV <strong>${pmvStr}</strong>, PPD <strong>${ppd}%</strong>)`;
+
+      updateCharacterExpression(pmv);
+      updateDynamicRecommendation(top, wOff, hr);
+      if (state.step === 3) drawChart();
+    }
+
+    function updateDynamicRecommendation(top, wOff, hr) {
+      const en = state.lang === 'en';
+      const title = document.getElementById('rec-title');
+      const body = document.getElementById('rec-body');
+      const z = state.climateZone;
+      const eff = top - wOff;
+
+      let prefix = z !== 'off'
+        ? (en ? `[${climateZones[z].labelEN}] ` : `[${climateZones[z].labelTH}] `)
+        : '';
+
+      if (eff <= 27.5 && state.rh <= 70) {
+        title.textContent = prefix + (en ? 'Comfort Achieved' : 'อยู่ในเกณฑ์สภาวะน่าสบาย');
+        body.textContent = en
+          ? `At W=${hr.toFixed(1)} g/kg, maintain shading and gentle cross-ventilation without AC.`
+          : `ที่ W=${hr.toFixed(1)} g/kg รักษาชายคาบังแดดและช่องลมทะลุไว้โดยไม่ต้องพึ่งเครื่องปรับอากาศ`;
+      } else if (state.rh <= 42 && state.ta >= 29) {
+        title.textContent = prefix + (en ? 'Thermal Mass + Evaporative' : 'มวลความร้อนสูง + การระเหยน้ำ');
+        body.textContent = en
+          ? `Dry air (${state.rh}%) favors thick masonry walls, courtyards, and upwind water features.`
+          : `อากาศแห้ง (${state.rh}%) เหมาะกับผนังหน่วงความร้อน คอร์ตยาร์ด และบ่อน้ำด้านรับลม`;
+      } else if (state.mrt - state.ta >= 4) {
+        title.textContent = prefix + (en ? 'Radiant Shielding Priority' : 'ลดรังสีความร้อนเป็นอันดับแรก');
+        body.textContent = en
+          ? `MRT exceeds Ta by ${(state.mrt-state.ta).toFixed(1)}°C: add roof insulation, louvers, and west overhangs.`
+          : `MRT สูงกว่า Ta ${(state.mrt-state.ta).toFixed(1)}°C: เพิ่มฉนวนหลังคา บานเกล็ด และชายคากันแดดฝั่งตะวันตก`;
+      } else if (state.ta <= 33.5 && state.rh > 70) {
+        title.textContent = prefix + (en ? 'High-Velocity Air Movement' : 'เร่งความเร็วลมลดความชื้นรับรู้');
+        body.textContent = en
+          ? `Humid (${state.rh}%) with moderate heat: raise air speed toward 1.0–1.5 m/s and elevate floor slabs.`
+          : `ความชื้นสูง (${state.rh}%): เปิดช่องลมสองด้านหรือใช้พัดลมเพดานเพิ่มความเร็วลม 1.0–1.5 m/s`;
+      } else {
+        title.textContent = prefix + (en ? 'Mixed-Mode / Dehumidification' : 'ระบบผสมผสาน / ลดความชื้น');
+        body.textContent = en
+          ? `Beyond passive limits (Top ${top.toFixed(1)}°C): pair exterior shading with targeted dehumidification.`
+          : `เกินขีดจำกัดลมธรรมชาติ (Top ${top.toFixed(1)}°C): ใช้ร่มเงาภายนอกร่วมกับระบบลดความชื้นหรือแอร์เฉพาะโซน`;
+      }
+    }
+
+    function setChart(type) {
+      state.chart = type;
+      ['olgyay', 'givoni', 'psychro'].forEach(t => {
+        document.getElementById(`tab-${t}`).className = t === type
+          ? 'px-2.5 py-0.5 rounded-md font-semibold bg-surface text-ink shadow-xs transition'
+          : 'px-2.5 py-0.5 rounded-md font-medium text-muted hover:text-ink transition';
+      });
+      const ref = chartRefs[type];
+      const a = document.getElementById('chart-ref-link');
+      a.href = ref.url; a.textContent = ref.text;
+      drawChart();
+    }
+
+    function setClimateZone(z) {
+      state.climateZone = z;
+      ['off', 'Af', 'Aw', 'BWh', 'Cfa', 'Dfb'].forEach(k => {
+        document.getElementById(`kz-${k}`).className = k === z
+          ? 'px-2 py-0.5 rounded-full border border-sage bg-sageSoft text-sage font-semibold transition'
+          : 'px-2 py-0.5 rounded-full border border-hairline bg-surface text-muted font-medium hover:bg-sand transition';
+      });
+      syncAll();
+    }
+
+    function renderClimateGraphic(zKey, cx, cy) {
+      if (zKey === 'BWh') {
+        // Desert dunes + cactus + blazing sun
+        return `<g transform="translate(${cx},${cy})">
+          <circle cx="26" cy="-22" r="7" fill="#C4A35A" opacity="0.85"/>
+          <path d="M-40 16 Q-12 -2 12 10 Q28 2 44 16 L44 26 L-40 26 Z" fill="#E8CFA8" stroke="#C98A63" stroke-width="1"/>
+          <path d="M-14 14 V-4 M-14 -1 H-20 V-7 M-14 2 H-8 V-5" stroke="#5A7362" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </g>`;
+      }
+      if (zKey === 'Af') {
+        // Rainforest + rain clouds
+        return `<g transform="translate(${cx},${cy})">
+          <path d="M-18 -14 A8 8 0 01-4 -20 A10 10 0 0114 -18 A7 7 0 0118 -10 H-16 Z" fill="#6B8EA5" opacity="0.6"/>
+          <line x1="-8" y1="-8" x2="-10" y2="-1" stroke="#6B8EA5" stroke-width="1.3"/>
+          <line x1="2" y1="-8" x2="0" y2="-1" stroke="#6B8EA5" stroke-width="1.3"/>
+          <circle cx="-22" cy="14" r="12" fill="#5A7362" opacity="0.45"/>
+          <circle cx="0" cy="11" r="15" fill="#2CA58D" opacity="0.45"/>
+          <circle cx="22" cy="15" r="11" fill="#5A7362" opacity="0.45"/>
+        </g>`;
+      }
+      if (zKey === 'Aw') {
+        // Savanna tree + sun
+        return `<g transform="translate(${cx},${cy})">
+          <circle cx="26" cy="-20" r="6" fill="#C98A63" opacity="0.8"/>
+          <rect x="-2" y="4" width="4" height="18" fill="#8A6E2F"/>
+          <ellipse cx="0" cy="2" rx="22" ry="7" fill="#C4A35A" opacity="0.55"/>
+          <line x1="-38" y1="22" x2="38" y2="22" stroke="#C4A35A" stroke-width="1.5"/>
+        </g>`;
+      }
+      if (zKey === 'Cfa') {
+        // Temperate leaf & breeze
+        return `<g transform="translate(${cx},${cy})">
+          <path d="M-18 8 C-14 -12 10 -16 20 -8 C14 10 -6 16 -18 8 Z" fill="#5A7362" opacity="0.45" stroke="#5A7362" stroke-width="1"/>
+          <path d="M-24 18 Q0 12 24 18" fill="none" stroke="#6B8EA5" stroke-width="1.5" stroke-dasharray="4 3"/>
+        </g>`;
+      }
+      // Dfb: pine & snowflake
+      return `<g transform="translate(${cx},${cy})">
+        <polygon points="0,-20 -15,4 15,4" fill="#6B8EA5" opacity="0.45"/>
+        <polygon points="0,-9 -19,17 19,17" fill="#7C72B8" opacity="0.4"/>
+        <circle cx="28" cy="-16" r="2" fill="#6B8EA5"/>
+        <circle cx="-28" cy="-12" r="2" fill="#6B8EA5"/>
+      </g>`;
+    }
+
+    function drawChart() {
+      const en = state.lang === 'en';
+      const svg = document.getElementById('chart-svg');
+      const W = 680, H = 370, pad = { l: 50, r: 20, t: 20, b: 36 };
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      const wOff = windCooling(state.v);
+      let out = '';
+
+      if (state.chart === 'olgyay') {
+        document.getElementById('chart-title').textContent = en ? "Olgyay's Bioclimatic Chart" : "แผนภูมิชีวภูมิอากาศของโอลเกย์ (Olgyay's Chart)";
+        document.getElementById('chart-sub').textContent = en ? '1°C / 5% RH grid • Distinct strategy zones & climate graphics' : 'ตารางละเอียดทุก 1°C และ 5% RH • แยกสีโซนและกราฟิกเขตอากาศ';
+        const xm = rh => pad.l + ((rh - 15) / 85) * pw;
+        const ym = t => pad.t + ph - ((t - 16) / 27) * ph;
+
+        for (let rh = 15; rh <= 100; rh += 5) {
+          const maj = rh % 10 === 0;
+          out += `<line x1="${xm(rh)}" y1="${pad.t}" x2="${xm(rh)}" y2="${pad.t+ph}" stroke="${maj?'#DDD8CE':'#EDEAE4'}" stroke-width="${maj?0.9:0.55}"/>`;
+          if (maj) out += `<text x="${xm(rh)}" y="${H-14}" text-anchor="middle" font-size="10" fill="#6A706C">${rh}%</text>`;
+        }
+        for (let t = 16; t <= 43; t += 1) {
+          const maj = t % 2 === 0;
+          out += `<line x1="${pad.l}" y1="${ym(t)}" x2="${pad.l+pw}" y2="${ym(t)}" stroke="${maj?'#DDD8CE':'#EDEAE4'}" stroke-width="${maj?0.9:0.55}"/>`;
+          if (t % 4 === 0 || t === 42 || t === 18) out += `<text x="${pad.l-8}" y="${ym(t)+3.5}" text-anchor="end" font-size="10" fill="#6A706C">${t}°C</text>`;
+        }
+
+        out += `<rect x="${xm(20)}" y="${ym(21)}" width="${xm(80)-xm(20)}" height="${ym(16)-ym(21)}" rx="6" fill="#C98A63" opacity="0.24" stroke="#C98A63" stroke-width="1.2"/>`;
+        out += `<text x="${xm(50)}" y="${ym(18.5)+3}" text-anchor="middle" font-size="10" font-weight="600" fill="#8C5332">Passive Solar / Heating</text>`;
+        out += `<rect x="${xm(18)}" y="${ym(35)}" width="${xm(42)-xm(18)}" height="${ym(25)-ym(35)}" rx="6" fill="#2CA58D" opacity="0.24" stroke="#2CA58D" stroke-width="1.2"/>`;
+        out += `<text x="${xm(30)}" y="${ym(30)+3}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E7363">Evaporative</text>`;
+        out += `<rect x="${xm(30)}" y="${ym(39)}" width="${xm(55)-xm(30)}" height="${ym(31)-ym(39)}" rx="6" fill="#C4A35A" opacity="0.24" stroke="#C4A35A" stroke-width="1.2"/>`;
+        out += `<text x="${xm(42.5)}" y="${ym(35)+3}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#8A6E2F">Thermal Mass</text>`;
+        out += `<rect x="${xm(65)}" y="${ym(42)}" width="${xm(95)-xm(65)}" height="${ym(31)-ym(42)}" rx="6" fill="#7C72B8" opacity="0.22" stroke="#7C72B8" stroke-width="1.2"/>`;
+        out += `<text x="${xm(80)}" y="${ym(36.5)+3}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#4E4585">Dehumidify / AC</text>`;
+        out += `<rect x="${xm(30)}" y="${ym(27.5)}" width="${xm(65)-xm(30)}" height="${ym(21)-ym(27.5)}" rx="7" fill="#5A7362" opacity="0.34" stroke="#5A7362" stroke-width="1.8"/>`;
+        out += `<text x="${xm(47.5)}" y="${ym(24.2)+3.5}" text-anchor="middle" font-size="11" font-weight="600" fill="#2F4536">Comfort Zone</text>`;
+        const topV = Math.min(36, 27.5 + Math.max(2.5, wOff));
+        out += `<rect x="${xm(30)}" y="${ym(topV)}" width="${xm(80)-xm(30)}" height="${ym(27.5)-ym(topV)}" rx="6" fill="#6B8EA5" opacity="0.28" stroke="#6B8EA5" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+        out += `<text x="${xm(55)}" y="${(ym(topV)+ym(27.5))/2+3.5}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#3B5B70">Natural Ventilation (${state.v.toFixed(1)} m/s)</text>`;
+
+        if (state.climateZone !== 'off') {
+          const z = climateZones[state.climateZone];
+          const x1 = xm(z.rhMin), y1 = ym(z.tMax), w1 = xm(z.rhMax) - x1, h1 = ym(z.tMin) - y1;
+          out += `<rect x="${x1}" y="${y1}" width="${w1}" height="${h1}" rx="10" fill="#FFFFFF" fill-opacity="0.55" stroke="${z.color}" stroke-width="2.2" stroke-dasharray="6 3"/>`;
+          out += renderClimateGraphic(state.climateZone, x1 + w1 / 2, y1 + h1 / 2 - 4);
+          out += `<text x="${x1 + w1 / 2}" y="${y1 + 13}" text-anchor="middle" font-size="10" font-weight="600" fill="${z.color}">${en ? z.labelEN : z.labelTH}</text>`;
+        }
+
+        const px = xm(state.rh), py = ym(state.ta);
+        out += `<line x1="${pad.l}" y1="${py}" x2="${pad.l+pw}" y2="${py}" stroke="#C98A63" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>`;
+        out += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${pad.t+ph}" stroke="#C98A63" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>`;
+        out += `<circle cx="${px}" cy="${py}" r="28" fill="#C98A63" opacity="0.11" stroke="#C98A63" stroke-width="0.9" stroke-dasharray="3 3"/>`;
+        out += `<circle cx="${px}" cy="${py}" r="14" fill="#C98A63" opacity="0.18"/>`;
+        out += `<circle cx="${px}" cy="${py}" r="5.5" fill="#C98A63" stroke="#FFFFFF" stroke-width="2"/>`;
+      } else {
+        const isGiv = state.chart === 'givoni';
+        document.getElementById('chart-title').textContent = isGiv
+          ? (en ? "Givoni's Building Bioclimatic Chart" : "แผนภูมิชีวภูมิอากาศอาคารของจิโวนี (Givoni's Chart)")
+          : (en ? 'Psychrometric Chart (ASHRAE 55)' : 'แผนภูมิไซโครเมตริกและกรอบสภาวะน่าสบาย (ASHRAE 55)');
+        document.getElementById('chart-sub').textContent = en ? '1°C / 1g/kg grid • Color-coded zones & climate graphics' : 'ตารางละเอียดทุก 1°C และ 1 g/kg • แยกสีโซนและกราฟิกเขตอากาศ';
+        const xm = t => pad.l + ((t - 16) / 27) * pw;
+        const ym = hr => pad.t + ph - (hr / 28) * ph;
+
+        for (let t = 16; t <= 43; t += 1) {
+          const maj = t % 2 === 0;
+          out += `<line x1="${xm(t)}" y1="${pad.t}" x2="${xm(t)}" y2="${pad.t+ph}" stroke="${maj?'#DDD8CE':'#EDEAE4'}" stroke-width="${maj?0.9:0.55}"/>`;
+          if (t % 4 === 0 || t === 42 || t === 18) out += `<text x="${xm(t)}" y="${H-14}" text-anchor="middle" font-size="10" fill="#6A706C">${t}°C</text>`;
+        }
+        for (let hr = 0; hr <= 28; hr += 1) {
+          const maj = hr % 5 === 0;
+          out += `<line x1="${pad.l}" y1="${ym(hr)}" x2="${pad.l+pw}" y2="${ym(hr)}" stroke="${maj?'#DDD8CE':'#EDEAE4'}" stroke-width="${maj?0.9:0.55}"/>`;
+          if (maj) out += `<text x="${pad.l-8}" y="${ym(hr)+3.5}" text-anchor="end" font-size="10" fill="#6A706C">${hr}g</text>`;
+        }
+        if (!isGiv) {
+          [20, 30, 40, 50, 60, 70, 80, 90, 100].forEach(rh => {
+            let d = '';
+            for (let t = 16; t <= 43; t += 1) {
+              const h = humidityRatio(t, rh);
+              if (h <= 28) d += (d === '' ? 'M' : 'L') + `${xm(t).toFixed(1)},${ym(h).toFixed(1)} `;
+            }
+            out += `<path d="${d}" fill="none" stroke="${rh===100?'#6B8EA5':(rh%20===0?'#CFCBC2':'#E5E2DB')}" stroke-width="${rh===100?1.8:0.9}"/>`;
+          });
+        }
+
+        out += `<rect x="${xm(16)}" y="${ym(11)}" width="${xm(21)-xm(16)}" height="${ym(3)-ym(11)}" rx="6" fill="#C98A63" opacity="0.24" stroke="#C98A63" stroke-width="1.2"/>`;
+        out += `<rect x="${xm(27)}" y="${ym(14)}" width="${xm(36)-xm(27)}" height="${ym(4)-ym(14)}" rx="6" fill="#C4A35A" opacity="0.22" stroke="#C4A35A" stroke-width="1.2"/>`;
+        out += `<rect x="${xm(28)}" y="${ym(10.5)}" width="${xm(40)-xm(28)}" height="${ym(2)-ym(10.5)}" rx="6" fill="#2CA58D" opacity="0.22" stroke="#2CA58D" stroke-width="1.2"/>`;
+        out += `<rect x="${xm(25)}" y="${ym(21)}" width="${xm(33.5)-xm(25)}" height="${ym(8)-ym(21)}" rx="6" fill="#6B8EA5" opacity="0.25" stroke="#6B8EA5" stroke-width="1.3"/>`;
+        out += `<rect x="${xm(28)}" y="${ym(26)}" width="${xm(41)-xm(28)}" height="${ym(17)-ym(26)}" rx="6" fill="#7C72B8" opacity="0.20" stroke="#7C72B8" stroke-width="1.2"/>`;
+        const czR = Math.min(31.5, 27 + (isGiv ? 0 : wOff));
+        out += `<rect x="${xm(21)}" y="${ym(14.5)}" width="${xm(czR)-xm(21)}" height="${ym(5)-ym(14.5)}" rx="7" fill="#5A7362" opacity="0.34" stroke="#5A7362" stroke-width="1.8"/>`;
+        out += `<text x="${xm((21+czR)/2)}" y="${ym(9.8)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2F4536">Comfort Zone</text>`;
+
+        if (state.climateZone !== 'off') {
+          const z = climateZones[state.climateZone];
+          const hrMin = Math.min(27, humidityRatio(z.tMin, z.rhMin));
+          const hrMax = Math.min(27, humidityRatio(z.tMax, z.rhMax));
+          const x1 = xm(z.tMin), y1 = ym(hrMax), w1 = xm(z.tMax) - x1, h1 = Math.max(36, ym(hrMin) - y1);
+          out += `<rect x="${x1}" y="${y1}" width="${w1}" height="${h1}" rx="10" fill="#FFFFFF" fill-opacity="0.55" stroke="${z.color}" stroke-width="2.2" stroke-dasharray="6 3"/>`;
+          out += renderClimateGraphic(state.climateZone, x1 + w1 / 2, y1 + h1 / 2 - 4);
+          out += `<text x="${x1 + w1 / 2}" y="${y1 + 13}" text-anchor="middle" font-size="10" font-weight="600" fill="${z.color}">${en ? z.labelEN : z.labelTH}</text>`;
+        }
+
+        const hr = Math.min(27, humidityRatio(state.ta, state.rh));
+        const px = xm(state.ta), py = ym(hr);
+        out += `<line x1="${pad.l}" y1="${py}" x2="${pad.l+pw}" y2="${py}" stroke="#C98A63" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>`;
+        out += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${pad.t+ph}" stroke="#C98A63" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>`;
+        out += `<circle cx="${px}" cy="${py}" r="28" fill="#C98A63" opacity="0.11" stroke="#C98A63" stroke-width="0.9" stroke-dasharray="3 3"/>`;
+        out += `<circle cx="${px}" cy="${py}" r="14" fill="#C98A63" opacity="0.18"/>`;
+        out += `<circle cx="${px}" cy="${py}" r="5.5" fill="#C98A63" stroke="#FFFFFF" stroke-width="2"/>`;
+      }
+      svg.innerHTML = out;
+    }
+
+    function renderQuiz() {
+      const en = state.lang === 'en';
+      let score = 0;
+      quizzes.forEach(q => { if (state.answers[q.id] === q.ans) score++; });
+      document.getElementById('score-val').textContent = `${score} / ${quizzes.length}`;
+      document.getElementById('quiz-container').innerHTML = quizzes.map(q => {
+        const sel = state.answers[q.id];
+        const ok = sel === q.ans;
+        return `
+          <div class="bg-surface border border-hairline rounded-2xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-medium text-sm text-ink">${en ? q.titleEN : q.titleTH}</h3>
+              <span class="px-2 py-0.5 rounded bg-sand text-[11px] font-medium text-muted tabular-nums">${q.metrics}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-ink">${en ? q.qEN : q.qTH}</p>
+            <div class="space-y-1.5">
+              ${q.opts.map(o => {
+                let cls = 'border-hairline bg-paper hover:bg-sand text-ink';
+                if (sel === o.k) cls = ok ? 'border-sage bg-sageSoft font-medium' : 'border-terra bg-terraSoft font-medium';
+                return `<button onclick="state.answers['${q.id}']='${o.k}';renderQuiz();" class="w-full text-left px-3 py-2 rounded-xl border text-xs sm:text-sm transition flex items-center gap-2 ${cls}"><span class="w-5 h-5 rounded-full border border-current/30 flex items-center justify-center text-[10px] font-semibold uppercase shrink-0">${o.k}</span><span>${en ? o.en : o.th}</span></button>`;
+              }).join('')}
+            </div>
+            ${sel ? `<div class="p-2.5 rounded-xl text-xs leading-relaxed border ${ok ? 'bg-sageSoft/70 border-sage/30' : 'bg-terraSoft/80 border-terra/30'}"><strong>${ok ? (en?'Correct: ':'ถูกต้อง: ') : (en?'Physics Note: ':'คำอธิบายเชิงฟิสิกส์: ')}</strong>${en ? q.expEN : q.expTH}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'th' ? 'en' : 'th';
+      const en = state.lang === 'en';
+      document.getElementById('ui-subtitle').textContent = en ? 'Dynamic Thermal Comfort • Dept. of Architecture, RMUTSB' : 'สภาวะน่าสบายเชิงพลวัต • สาขาวิชาสถาปัตยกรรมศาสตร์ มทร.สุวรรณภูมิ';
+      document.getElementById('ui-summary-btn').textContent = en ? 'Summary' : 'สรุปผล';
+      document.getElementById('nav-1-txt').textContent = en ? '6 Variables' : 'รู้จัก 6 ตัวแปรต้น';
+      document.getElementById('nav-2-txt').textContent = en ? 'House Section' : 'กลไกการถ่ายเทความร้อน';
+      document.getElementById('nav-3-txt').textContent = en ? '3 Theory Charts' : 'แปลผลสู่แผนภูมิ 3 ทฤษฎี';
+      document.getElementById('nav-4-txt').textContent = en ? 'Scenarios' : 'ท้าทายวิเคราะห์สถานการณ์';
+      document.getElementById('s1-title').textContent = en ? 'The 6 Variables of Thermal Comfort' : 'รู้จัก 6 ตัวแปรต้นของสภาวะน่าสบาย';
+      document.getElementById('s1-desc').textContent = en ? 'All 6 factors in one view with architectural line-art — tap any card to explore.' : 'แสดงครบทั้ง 6 ตัวแปรในหน้าเดียวด้วยอินโฟกราฟิกลายเส้นสถาปัตยกรรม — แตะการ์ดเพื่อเรียนรู้ทีละตัวแปร';
+      document.getElementById('s1-next').textContent = en ? 'Step 2: House Section' : 'ไปขั้นที่ 2: กลไกการถ่ายเทความร้อน';
+      document.getElementById('vf-all').textContent = en ? 'All (6)' : 'ทั้งหมด (6 ตัวแปร)';
+      document.getElementById('vf-env').textContent = en ? 'Environmental (4)' : 'ปัจจัยกายภาพ / สภาพอากาศ (4)';
+      document.getElementById('vf-human').textContent = en ? 'Human (2)' : 'ปัจจัยมนุษย์ (2)';
+      document.getElementById('s2-title').textContent = en ? 'Heat Transfer in House Section' : 'กลไกการถ่ายเทความร้อนในรูปตัดอาคาร (Heat Transfer in House Section)';
+      document.getElementById('s2-ctrl-title').textContent = en ? '6 Variable Controls' : 'แผงควบคุมตัวแปรทั้ง 6';
+      document.getElementById('btn-reset').textContent = en ? 'Reset' : 'รีเซ็ตค่า';
+      document.getElementById('pre-bkk').textContent = en ? 'BKK Summer' : 'กรุงเทพฯ ฤดูร้อน';
+      document.getElementById('pre-cnx').textContent = en ? 'CNX Winter' : 'เชียงใหม่ ฤดูหนาว';
+      document.getElementById('pre-hkt').textContent = en ? 'HKT Rainy' : 'ภูเก็ต ฤดูฝน';
+      document.getElementById('pre-ac').textContent = en ? 'AC Office' : 'ห้องแอร์ออฟฟิศ';
+      document.getElementById('kz-off').textContent = en ? 'Off' : 'ปิด';
+      document.getElementById('s4-title').textContent = en ? '3 Scenario Challenges' : 'แบบทดสอบเชิงสถานการณ์ 3 ข้อ';
+      document.getElementById('score-lbl').textContent = en ? 'Score:' : 'คะแนนของคุณ:';
+      document.getElementById('footer-credit').textContent = en
+        ? 'Natcha Lohapiriyakul, Lecturer, Department of Architecture, RMUTSB (Nonthaburi Campus)'
+        : 'อาจารย์ณัชชา โลหะพิริยกุล สาขาวิชาสถาปัตยกรรมศาสตร์ คณะวิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ ศูนย์นนทบุรี';
+
+      renderVars();
+      renderQuiz();
+      syncAll();
+      if (!document.getElementById('var-modal').classList.contains('hidden')) updateModal();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setVarFilter('all');
+      renderQuiz();
+      setClimateZone('off');
+      setChart('olgyay');
+      syncAll();
+      goStep(1);
+    });
+  </script>
+</body>
+  </html>
